@@ -1,6 +1,6 @@
 # Chess Themes
 
-Userscript that gives chess.com full themes: site colors, board squares and highlights, piece sets, fonts, backgrounds, glass panels and background effects.
+Userscript that gives chess.com full themes: site colors, board squares and highlights, piece sets, fonts, backgrounds, glass panels, background effects and custom sounds.
 
 - Script: `chess-themes.user.js` (single file, no dependencies)
 - Install: open the raw URL in Tampermonkey / Violentmonkey:
@@ -8,7 +8,7 @@ Userscript that gives chess.com full themes: site colors, board squares and high
 - Open the panel: 🎨 button bottom-right, or **Alt+T**
 
 ## Fair play (read before changing anything)
-The script is **cosmetic only**: CSS + its own panel. It never reads the position, moves, clocks or opponent, never clicks or moves on the board, and never changes behaviour based on the game. Don't add anything that does (eval bars, threat highlights, move sounds based on the position, auto-anything). That is what gets accounts closed. Cosmetic restyling like this is the same thing popular theme extensions do.
+The script is **cosmetic only**: CSS + its own panel. It never reads the position, moves, clocks or opponent, never clicks or moves on the board, and never changes behaviour based on the game. Don't add anything that does (eval bars, threat highlights, our own sounds triggered by what happens in the game, auto-anything). Custom sounds are fine only because chess.com itself decides when to play them; we just swap the file. That is what gets accounts closed. Cosmetic restyling like this is the same thing popular theme extensions do.
 
 ## How it works
 chess.com is built on CSS variables, so a theme mostly overrides them with `!important`:
@@ -21,9 +21,10 @@ chess.com is built on CSS variables, so a theme mostly overrides them with `!imp
 | Pieces | `.piece.wp` … `.piece.bk` `background-image` (chess.com hard-codes these URLs, the `--theme-piece-set-*` vars alone don't work). Images hot-linked from jsDelivr, lila pinned to a commit (`PIECE_CDN`) |
 | Fonts | Google Fonts `<link>`; text → `--font-family-system` + body, headings → `--font-family-heading` + `h1, h2, h3, [class*=cc-heading]` (sidebar `h2` links excluded). Icon font `--font-family-icons` is never touched |
 | Effects | One `<canvas>` with `z-index:-1` as first child of `body`: it is painted **behind** the page content, so it shows only through the background and see-through panels, never over the board. ~30 fps, paused in hidden tabs, off with *reduce motion* |
+| Sounds | chess.com reads `--theme-sound-set-<webm\|ogg\|mp3\|wav>-<event>` **once at page load** (`getComputedStyle(html)`), XHR-loads the first format that is set and decodes it with Web Audio. We set the mp3 slot and blank the other three. The board uses 12 events: `move-self move-opponent capture castle move-check promote premove illegal game-start game-end tenseconds notify`. chess.com still decides *when* to play them; we only pick the file. Lichess packs come from raw.githubusercontent (pinned commit; jsDelivr 403s a few files like `nes/Capture`). Own files: IndexedDB `chess-themes` → `files`, played via `blob:` URLs with `#.mp3` appended (chess.com ignores URLs that don't look like .mp3). Changes need a page reload, because chess.com only reads sounds at load |
 | Panel | Shadow DOM (`#chess-themes-panel`), key events stopped so typing doesn't trigger chess.com shortcuts |
 
-Storage (`localStorage` on chess.com): `chess-themes-settings` (`theme: off | p:<preset id> | m:<own id>`, `fx`, `button`), `chess-themes-mine` (own themes), `chess-themes-presets` (cached `themes.json`, refreshed at most every 10 min).
+Storage (`localStorage` on chess.com): `chess-themes-settings` (`theme: off | p:<preset id> | m:<own id>`, `fx`, `button`, `soundPack: theme | site | <pack>`, `sounds: {<event>: pack | site | silent | lila:<pack>/<Name> | file:<id> | url:<https>}`), `chess-themes-mine` (own themes), `chess-themes-presets` (cached `themes.json`, refreshed at most every 10 min).
 
 ## Making themes
 Easiest: 🎨 → **Create / edit** (starts from the current theme, previews live) → **Save as my theme**. Share with **Copy theme code** (`CTH1:` + base64 JSON); others paste it under Themes → *Add pasted theme*.
@@ -44,6 +45,7 @@ To ship a preset to every device: **Copy JSON for themes.json**, paste it into t
 | `font / headFont` | Google Fonts family names |
 | `bgImage` | CSS gradient(s) or an https image URL |
 | `effect` | `none snow stars embers fireflies petals matrix bubbles` |
+| `sounds` | Lichess sound pack used when Sounds → *Follow theme*: `standard piano nes sfx futuristic robot lisp woodland thud` |
 | `glass` | Blur behind panels |
 
 Everything from codes and `themes.json` goes through `normTheme()`: hex colors only, font names `[A-Za-z0-9 ]`, backgrounds must be gradients or https URLs. A theme can't inject CSS or HTML.
@@ -55,4 +57,4 @@ Bump `@version` and `VERSION` in the script, commit, push. Tampermonkey updates 
 A headless Chromium with a throwaway profile, driven over the DevTools protocol, injects the script with `Page.addScriptToEvaluateOnNewDocument` and takes screenshots. chess.com's `/analysis`, `/` and `/puzzles` work logged out.
 
 ## Credits
-Piece sets are from [lichess.org](https://github.com/lichess-org/lila/blob/master/COPYING.md) and are hot-linked, not copied into this repo. Authors and licenses are listed in lila's `COPYING.md`. Many are CC BY-NC-SA or GPL, so this is for personal, non-commercial use. Built-in presets: Nothing, Ice, Synthwave, Forest, Ember, Sakura, Paper, Matrix.
+Piece sets and sound packs are from [lichess.org](https://github.com/lichess-org/lila/blob/master/COPYING.md) and are hot-linked, not copied into this repo. Authors and licenses are listed in lila's `COPYING.md`. Many are CC BY-NC-SA or GPL, so this is for personal, non-commercial use. Built-in presets: Nothing, Ice, Synthwave, Forest, Ember, Sakura, Paper, Matrix.
