@@ -1,0 +1,24 @@
+{
+  "themes": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "base": "dark",
+      "colors": {
+        "bg": "#070b14",
+        "paper": "#0f1626dd",
+        "text": "#dfe6f5",
+        "accent": "#7c8cff",
+        "onAccent": "#070b14",
+        "link": "#a9b4ff"
+      },
+      "board": { "light": "#c9d1e6", "dark": "#4a5578", "highlight": "#9fa8ff", "hint": "#070b14", "glow": true },
+      "pieces": "maestro",
+      "font": "Manrope",
+      "headFont": "Syne",
+      "effect": "stars",
+      "glass": true,
+      "bgImage": "radial-gradient(circle at 70% 20%, #1b2550 0%, transparent 50%), linear-gradient(180deg, #070b14, #0b1020)"
+    }
+  ]
+}
